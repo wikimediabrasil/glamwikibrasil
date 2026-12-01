@@ -3,7 +3,7 @@
 # Usa a API REST do Toolforge Jobs Framework diretamente via curl.
 # Funciona tanto no bastion quanto dentro de containers Kubernetes.
 
-THRESHOLD=1000
+THRESHOLD=4000
 SRC=/data/project/glamwikibrasil/www/python/src
 LOG_DIR=/data/project/glamwikibrasil/logs
 GLAM_LIST=$LOG_DIR/glam_list.txt
@@ -137,7 +137,8 @@ SMALL_COUNT=0
 LARGE_COUNT=0
 
 # ─── Processa cada GLAM ─────────────────────────────────────────────────────
-sort -t' ' -k2 -n "$GLAM_LIST" | while read pk count; do
+# com a subshell anterior (| while...) as variáveis acima não eram atualizadas
+while read pk count; do
     if [[ ! "$pk" =~ ^Q[0-9]+$ ]] || [[ ! "$count" =~ ^[0-9]+$ ]]; then
         echo "Pulando linha inválida: '$pk $count'"
         continue
@@ -169,7 +170,7 @@ sort -t' ' -k2 -n "$GLAM_LIST" | while read pk count; do
         echo "" >> "$SMALL_SCRIPT"
         SMALL_COUNT=$((SMALL_COUNT + 1))
     fi
-done < "$GLAM_LIST"
+done < <(sort -t' ' -k2 -n "$GLAM_LIST")
 
 # ─── Submete job batch para GLAMs pequenos ──────────────────────────────────
 if [ "$SMALL_COUNT" -gt 0 ]; then
